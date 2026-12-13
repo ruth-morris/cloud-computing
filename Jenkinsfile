@@ -1,22 +1,43 @@
 pipeline {
     agent any
 
+    tools {
+        nodejs 'NodeJS-26'
+    }
+
     stages {
         stage('Checkout') {
             steps {
-                echo 'CloudDeploy project pipeline started!'
+                echo 'GitHub project downloaded successfully!'
             }
         }
 
-        stage('Build') {
+        stage('Check Node and NPM') {
             steps {
-                echo 'Preparing React application...'
+                sh 'node --version'
+                sh 'npm --version'
             }
         }
 
-        stage('Deployment') {
+        stage('Install Dependencies') {
             steps {
-                echo 'Preparing public and private deployment...'
+                dir('website') {
+                    sh 'npm ci'
+                }
+            }
+        }
+
+        stage('Build React Application') {
+            steps {
+                dir('website') {
+                    sh 'npm run build'
+                }
+            }
+        }
+
+        stage('Deployment Ready') {
+            steps {
+                echo 'React production build completed!'
             }
         }
     }
