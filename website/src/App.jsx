@@ -24,13 +24,13 @@ function App() {
           <div className="card">
             <h2>Public Cloud</h2>
             <p>Google Cloud Platform</p>
-            <span>Deployment: Pending</span>
+            <span>Deployment: Done</span>
           </div>
 
           <div className="card">
             <h2>Private Cloud</h2>
             <p>VirtualBox Linux Server</p>
-            <span>Deployment: Pending</span>
+            <span>Deployment: Done</span>
           </div>
         </section>
 
