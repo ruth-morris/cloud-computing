@@ -18,6 +18,12 @@ pipeline {
                 sh 'npm --version'
             }
         }
+stage('Check Docker') {
+    steps {
+        sh 'docker --version'
+        sh 'docker ps'
+    }
+}
 
         stage('Install Dependencies') {
             steps {
