@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -18,12 +19,13 @@ pipeline {
                 sh 'npm --version'
             }
         }
-stage('Check Docker') {
-    steps {
-        sh 'docker --version'
-        sh 'docker ps'
-    }
-}
+
+        stage('Check Docker') {
+            steps {
+                sh 'docker --version'
+                sh 'docker ps'
+            }
+        }
 
         stage('Install Dependencies') {
             steps {
@@ -41,9 +43,20 @@ stage('Check Docker') {
             }
         }
 
-        stage('Deployment Ready') {
+        stage('Deploy to AWS EC2') {
             steps {
-                echo 'React production build completed!'
+                sshagent(credentials: ['aws-ec2-ssh']) {
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no ubuntu@16.178.156.109 '
+                            cd ~/cloud-computing &&
+                            git pull origin main &&
+                            cd website &&
+                            sudo docker build -t clouddeploy-public . &&
+                            sudo docker rm -f clouddeploy-public || true
+                            sudo docker run -d --name clouddeploy-public -p 80:80 --restart unless-stopped clouddeploy-public
+                        '
+                    '''
+                }
             }
         }
     }
