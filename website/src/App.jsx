@@ -6,7 +6,7 @@ function App() {
     <div className="app">
       <header>
         <h2>CloudDeploy</h2>
-        <span>Cloud Deployment Project</span>
+        <span>Cloud Deployment--Project</span>
       </header>
 
       <main>
