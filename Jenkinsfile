@@ -45,18 +45,23 @@ pipeline {
 
         stage('Deploy to AWS EC2') {
             steps {
-                sshagent(credentials: ['aws-ec2-ssh']) {
+                withCredentials([file(credentialsId: 'aws-ec2-keyfile', variable: 'AWS_KEY')]) {
                     sh '''
-                        ssh -o StrictHostKeyChecking=no -o BatchMode=yes ubuntu@16.178.156.109 '
-                            set -e
-                            cd ~/cloud-computing
-                            git fetch origin
-                            git reset --hard origin/main
-                            cd website
-                            sudo docker build --build-arg DEPLOY_TARGET=aws -t clouddeploy-public .
-                            sudo docker rm -f clouddeploy-public || true
-                            sudo docker run -d --name clouddeploy-public -p 80:80 --restart unless-stopped clouddeploy-public
-                        '
+                        chmod 600 "$AWS_KEY"
+
+                        ssh -i "$AWS_KEY" \
+                            -o StrictHostKeyChecking=no \
+                            -o BatchMode=yes \
+                            ubuntu@16.178.156.109 '
+                                set -e
+                                cd ~/cloud-computing
+                                git fetch origin
+                                git reset --hard origin/main
+                                cd website
+                                sudo docker build --build-arg DEPLOY_TARGET=aws -t clouddeploy-public .
+                                sudo docker rm -f clouddeploy-public || true
+                                sudo docker run -d --name clouddeploy-public -p 80:80 --restart unless-stopped clouddeploy-public
+                            '
                     '''
                 }
             }
