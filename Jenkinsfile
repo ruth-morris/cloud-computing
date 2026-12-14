@@ -9,7 +9,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                echo 'GitHub project downloaded successfully!'
+                checkout scm
             }
         }
 
@@ -47,11 +47,13 @@ pipeline {
             steps {
                 sshagent(credentials: ['aws-ec2-ssh']) {
                     sh '''
-                        ssh -o StrictHostKeyChecking=no ubuntu@16.178.156.109 '
-                            cd ~/cloud-computing &&
-                            git pull origin main &&
-                            cd website &&
-                            sudo docker build -t clouddeploy-public . &&
+                        ssh -o StrictHostKeyChecking=no -o BatchMode=yes ubuntu@16.178.156.109 '
+                            set -e
+                            cd ~/cloud-computing
+                            git fetch origin
+                            git reset --hard origin/main
+                            cd website
+                            sudo docker build --build-arg DEPLOY_TARGET=aws -t clouddeploy-public .
                             sudo docker rm -f clouddeploy-public || true
                             sudo docker run -d --name clouddeploy-public -p 80:80 --restart unless-stopped clouddeploy-public
                         '
